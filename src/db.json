@@ -1,0 +1,23 @@
+{
+  "users": {
+    "kiranajayyenumula@gmail.com|farmer": {
+      "id": "u_vifsn0fa8",
+      "name": "ajay",
+      "email": "kiranajayyenumula@gmail.com",
+      "phone": "9100087746",
+      "role": "farmer",
+      "isVerified": true,
+      "createdAt": "2026-08-04T10:21:45.007Z",
+      "location": {
+        "lat": 20.5937,
+        "lng": 78.9629,
+        "address": "Default Center"
+      },
+      "soilType": "Clayey",
+      "landPapersProof": "Uploaded",
+      "passwordHash": "$2b$10$y16uHIsxs.BY3FeLGYtreeM3W1U69E.RjViNsDgqG/ySXsknAiOni"
+    }
+  },
+  "otps": {},
+  "marketItems": []
+}
