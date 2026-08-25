@@ -16,8 +16,31 @@
       "soilType": "Clayey",
       "landPapersProof": "Uploaded",
       "passwordHash": "$2b$10$y16uHIsxs.BY3FeLGYtreeM3W1U69E.RjViNsDgqG/ySXsknAiOni"
+    },
+    "kiranajayyenumala@gmail.com|farmer": {
+      "id": "u_1gux8j0vm",
+      "name": "ajay",
+      "email": "kiranajayyenumala@gmail.com",
+      "phone": "9100087746",
+      "role": "farmer",
+      "isVerified": false,
+      "createdAt": "2026-08-25T06:09:56.342Z",
+      "location": {
+        "lat": 20.5937,
+        "lng": 78.9629,
+        "address": "Default Center"
+      },
+      "soilType": "Clayey",
+      "landPapersProof": "Uploaded",
+      "passwordHash": "$2b$10$RTTCgcKMhuO1DeWW4FZxZ.CMIzlLMzPJ1Q33igx7yqNUwVkRgfjSi"
     }
   },
-  "otps": {},
+  "otps": {
+    "kiranajayyenumala@gmail.com|farmer": {
+      "otp": "709418",
+      "expiresAt": 1787638603786,
+      "lastSentAt": 1787638303786
+    }
+  },
   "marketItems": []
 }

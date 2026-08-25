@@ -17,13 +17,11 @@ import { User, MarketItem, WeatherData } from './src/types';
 
 dotenv.config();
 
-async function startServer() {
-  const app = express();
-  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+export const app = express();
 
-  // Crucial: Increase payload size for base64 plant image uploads
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ limit: '50mb', extended: true }));
+// Crucial: Increase payload size for base64 plant image uploads
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
   // ==================== AUTH API ROUTES ====================
 
@@ -835,6 +833,9 @@ async function startServer() {
 
   // ==================== VITE DEVELOPMENT MIDDLEWARE ====================
 
+export async function startServer() {
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -855,4 +856,8 @@ async function startServer() {
   });
 }
 
-startServer();
+if (process.env.VERCEL !== '1' && !process.env.VERCEL_ENV) {
+  startServer();
+}
+
+export default app;

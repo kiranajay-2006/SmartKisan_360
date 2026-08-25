@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, User as UserIcon, Phone, MapPin, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { User } from '../types';
 import LeafletMap from './LeafletMap';
+import { safeFetchJson } from '../utils/api';
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -49,10 +50,7 @@ export default function EditProfileModal({ isOpen, onClose, user, token, onUserU
         })
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to update profile.');
-      }
+      const data = await safeFetchJson(response);
 
       onUserUpdate(data);
       setSuccess(true);

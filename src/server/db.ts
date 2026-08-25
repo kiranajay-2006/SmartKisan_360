@@ -1,8 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import { User, MarketItem } from '../types';
 
-const DB_FILE = path.join(process.cwd(), 'src', 'db.json');
+let DB_FILE = path.join(process.cwd(), 'src', 'db.json');
+const TMP_DB_FILE = path.join(os.tmpdir(), 'smartkisan_db.json');
 
 interface DatabaseSchema {
   users: Record<string, User & { passwordHash: string }>;
@@ -16,34 +18,66 @@ const initialDb: DatabaseSchema = {
   marketItems: [],
 };
 
+let inMemoryDb: DatabaseSchema | null = null;
+
 // Ensure database file exists
 function ensureDb() {
-  const dir = path.dirname(DB_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  if (fs.existsSync(TMP_DB_FILE)) {
+    DB_FILE = TMP_DB_FILE;
+    return;
   }
-  if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
+  const dir = path.dirname(DB_FILE);
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    if (!fs.existsSync(DB_FILE)) {
+      fs.writeFileSync(DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
+    }
+  } catch {
+    DB_FILE = TMP_DB_FILE;
+    if (!fs.existsSync(TMP_DB_FILE)) {
+      try {
+        fs.writeFileSync(TMP_DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
+      } catch {
+        // use inMemoryDb
+      }
+    }
   }
 }
 
 export function readDb(): DatabaseSchema {
+  if (inMemoryDb) return inMemoryDb;
   ensureDb();
   try {
-    const data = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(data);
+    const filePath = fs.existsSync(TMP_DB_FILE) ? TMP_DB_FILE : DB_FILE;
+    if (fs.existsSync(filePath)) {
+      const data = fs.readFileSync(filePath, 'utf-8');
+      const parsed = JSON.parse(data);
+      inMemoryDb = parsed;
+      return parsed;
+    }
   } catch (err) {
     console.error('Error reading database file:', err);
-    return initialDb;
   }
+  inMemoryDb = inMemoryDb || initialDb;
+  return inMemoryDb;
 }
 
 export function writeDb(data: DatabaseSchema) {
-  ensureDb();
+  inMemoryDb = data;
   try {
+    if (fs.existsSync(TMP_DB_FILE)) {
+      fs.writeFileSync(TMP_DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+      return;
+    }
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error writing database file:', err);
+  } catch {
+    try {
+      fs.writeFileSync(TMP_DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    } catch (e) {
+      console.error('In-memory DB active, filesystem write fallback:', e);
+    }
   }
 }
 

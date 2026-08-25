@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, UserCheck, KeyRound, Mail, Phone, Lock, FileText, ArrowLeft, RefreshCw, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { UserRole, User, LocationCoordinates } from '../types';
+import { safeFetchJson } from '../utils/api';
 
 interface AuthPageProps {
   initialRole: UserRole | null;
@@ -152,11 +153,7 @@ export default function AuthPage({ initialRole, onAuthSuccess, onBackToLanding }
           body: JSON.stringify({ email, password, role }),
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Login failed');
-        }
+        const data = await safeFetchJson(response);
 
         if (response.status === 202 && data.requiresVerification) {
           // Requires unverified user OTP verification
@@ -194,11 +191,7 @@ export default function AuthPage({ initialRole, onAuthSuccess, onBackToLanding }
           }),
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Registration failed');
-        }
+        const data = await safeFetchJson(response);
 
         setRequiresOtp(true);
         setDevOtp(data.devOtp);
@@ -226,11 +219,7 @@ export default function AuthPage({ initialRole, onAuthSuccess, onBackToLanding }
         body: JSON.stringify({ email, otp: otpCode, role }),
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Verification failed');
-      }
+      const data = await safeFetchJson(response);
 
       setRequiresOtp(false);
       onAuthSuccess(data.token, data.user);
@@ -254,11 +243,7 @@ export default function AuthPage({ initialRole, onAuthSuccess, onBackToLanding }
         body: JSON.stringify({ email, role }),
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Resend OTP failed');
-      }
+      const data = await safeFetchJson(response);
 
       setDevOtp(data.devOtp);
       setOtpTimer(300);
